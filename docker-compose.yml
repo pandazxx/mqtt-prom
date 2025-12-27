@@ -3,6 +3,8 @@ version: "3.8"
 services:
   mosquitto:
     image: eclipse-mosquitto:2
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     ports:
       - "1883:1883"
 
@@ -39,9 +41,8 @@ services:
       - prometheus
 
   publisher:
-    image: eclipse-mosquitto:2
-    volumes:
-      - ./scripts/publish.sh:/publish.sh:ro
-    entrypoint: ["/bin/sh", "/publish.sh"]
+    build:
+      context: .
+      dockerfile: publisher/Dockerfile
     depends_on:
       - mosquitto

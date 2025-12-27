@@ -1,6 +1,7 @@
 package bridge
 
 import (
+  "encoding/json"
   "fmt"
   "strconv"
   "strings"
@@ -35,6 +36,21 @@ func ParseTopic(topic string) (sensor string, kind SensorKind, ok bool) {
   }
 }
 
+// ParseV1StateTopic extracts the sensor ID from v1/sensors/{id}/state.
+func ParseV1StateTopic(topic string) (sensor string, ok bool) {
+  parts := strings.Split(topic, "/")
+  if len(parts) != 4 {
+    return "", false
+  }
+  if parts[0] != "v1" || parts[1] != "sensors" || parts[3] != "state" {
+    return "", false
+  }
+  if parts[2] == "" {
+    return "", false
+  }
+  return parts[2], true
+}
+
 // ParsePayload parses a float64 payload.
 func ParsePayload(payload []byte) (float64, error) {
   v, err := strconv.ParseFloat(strings.TrimSpace(string(payload)), 64)
@@ -42,4 +58,27 @@ func ParsePayload(payload []byte) (float64, error) {
     return 0, fmt.Errorf("invalid float payload: %w", err)
   }
   return v, nil
+}
+
+// ParseV1StatePayload parses optional temp_c and hum_pct from a v1/state payload.
+func ParseV1StatePayload(payload []byte) (temp *float64, hum *float64, err error) {
+  var raw map[string]any
+  if err := json.Unmarshal(payload, &raw); err != nil {
+    return nil, nil, fmt.Errorf("invalid json payload: %w", err)
+  }
+  if v, ok := raw["temp_c"]; ok {
+    f, ok := v.(float64)
+    if !ok {
+      return nil, nil, fmt.Errorf("temp_c is not a number")
+    }
+    temp = &f
+  }
+  if v, ok := raw["hum_pct"]; ok {
+    f, ok := v.(float64)
+    if !ok {
+      return nil, nil, fmt.Errorf("hum_pct is not a number")
+    }
+    hum = &f
+  }
+  return temp, hum, nil
 }

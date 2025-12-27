@@ -30,6 +30,10 @@ The dashboard "MQTT Sensor Overview" is provisioned automatically.
 
 - MQTT broker URL: set `MQTT_URL` (default `tcp://mosquitto:1883`).
 
+## Protocol Spec
+
+See `docs/mqtt-protocol.md` for the expanded MQTT message protocol.
+
 ## Development
 
 ```sh

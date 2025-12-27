@@ -68,26 +68,44 @@ func main() {
 
   messageHandler := func(_ mqtt.Client, msg mqtt.Message) {
     msgCounter.WithLabelValues(msg.Topic()).Inc()
+
     sensor, kind, ok := bridge.ParseTopic(msg.Topic())
-    if !ok {
-      parseErrs.Inc()
-      log.Printf("invalid topic: %s", msg.Topic())
+    if ok {
+      value, err := bridge.ParsePayload(msg.Payload())
+      if err != nil {
+        parseErrs.Inc()
+        log.Printf("invalid payload for %s: %v", msg.Topic(), err)
+        return
+      }
+      switch kind {
+      case bridge.KindTemp:
+        tempGauge.WithLabelValues(sensor).Set(value)
+      case bridge.KindHum:
+        humGauge.WithLabelValues(sensor).Set(value)
+      default:
+        parseErrs.Inc()
+      }
       return
     }
-    value, err := bridge.ParsePayload(msg.Payload())
-    if err != nil {
-      parseErrs.Inc()
-      log.Printf("invalid payload for %s: %v", msg.Topic(), err)
+
+    if sensor, ok := bridge.ParseV1StateTopic(msg.Topic()); ok {
+      temp, hum, err := bridge.ParseV1StatePayload(msg.Payload())
+      if err != nil {
+        parseErrs.Inc()
+        log.Printf("invalid v1 payload for %s: %v", msg.Topic(), err)
+        return
+      }
+      if temp != nil {
+        tempGauge.WithLabelValues(sensor).Set(*temp)
+      }
+      if hum != nil {
+        humGauge.WithLabelValues(sensor).Set(*hum)
+      }
       return
     }
-    switch kind {
-    case bridge.KindTemp:
-      tempGauge.WithLabelValues(sensor).Set(value)
-    case bridge.KindHum:
-      humGauge.WithLabelValues(sensor).Set(value)
-    default:
-      parseErrs.Inc()
-    }
+
+    parseErrs.Inc()
+    log.Printf("invalid topic: %s", msg.Topic())
   }
 
   if token := client.Subscribe("sensors/+/temp", 0, messageHandler); token.Wait() &&
@@ -95,6 +113,10 @@ func main() {
     log.Fatalf("MQTT subscribe error: %v", token.Error())
   }
   if token := client.Subscribe("sensors/+/hum", 0, messageHandler); token.Wait() &&
+    token.Error() != nil {
+    log.Fatalf("MQTT subscribe error: %v", token.Error())
+  }
+  if token := client.Subscribe("v1/sensors/+/state", 0, messageHandler); token.Wait() &&
     token.Error() != nil {
     log.Fatalf("MQTT subscribe error: %v", token.Error())
   }
