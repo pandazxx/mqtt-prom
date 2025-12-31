@@ -12,14 +12,14 @@ This spec extends the legacy topic format used by the prototype while introducin
 
 ### Legacy (compat)
 
-- `sensors/{sensor_id}/temp` -> float payload (Celsius)
-- `sensors/{sensor_id}/hum` -> float payload (percent)
+- `sensors/{sensor_id}/{channel_id}/temp` -> float payload (Celsius)
+- `sensors/{sensor_id}/{channel_id}/hum` -> float payload (percent)
 
 ### v1 (expanded)
 
-- `v1/sensors/{sensor_id}/state` -> JSON payload with multiple measurements
-- `v1/sensors/{sensor_id}/event` -> JSON payload for discrete events
-- `v1/sensors/{sensor_id}/meta` -> JSON payload with device metadata
+- `v1/sensors/{sensor_id}/{channel_id}/state` -> JSON payload with multiple measurements
+- `v1/sensors/{sensor_id}/{channel_id}/event` -> JSON payload for discrete events
+- `v1/sensors/{sensor_id}/{channel_id}/meta` -> JSON payload with device metadata
 
 `{sensor_id}` should be a stable identifier (ASCII, URL-safe).
 
@@ -33,6 +33,9 @@ This spec extends the legacy topic format used by the prototype while introducin
   "temp_c": 22.4,
   "hum_pct": 41.7,
   "battery_pct": 86,
+  "voltage_mv": 100,
+  "current_ma": 100,
+  "power_mw": 100,
   "rssi_dbm": -62
 }
 ```
@@ -59,6 +62,7 @@ This spec extends the legacy topic format used by the prototype while introducin
 ```json
 {
   "ts": "2025-01-15T12:00:00Z",
+  "tag": "lab-1",
   "model": "acme-temp-v2",
   "fw": "2.3.1",
   "capabilities": ["temp_c", "hum_pct", "battery_pct"]
@@ -67,13 +71,14 @@ This spec extends the legacy topic format used by the prototype while introducin
 
 - `model`: device model name
 - `fw`: firmware version
+- `tag`: optional grouping tag (string)
 - `capabilities`: list of supported fields
 
 ## QoS and Retain
 
-- `v1/sensors/{id}/state`: QoS 1, retain = true
-- `v1/sensors/{id}/event`: QoS 1, retain = false
-- `v1/sensors/{id}/meta`: QoS 1, retain = true
+- `v1/sensors/{id}/{channel_id}/state`: QoS 1, retain = true
+- `v1/sensors/{id}/{channel_id}/event`: QoS 1, retain = false
+- `v1/sensors/{id}/{channel_id}/meta`: QoS 1, retain = true
 - Legacy topics: QoS 0 or 1, retain optional
 
 ## Versioning
@@ -84,7 +89,7 @@ This spec extends the legacy topic format used by the prototype while introducin
 ## Error Handling
 
 - Invalid JSON or invalid field types should be treated as parse errors.
-- Producers may optionally publish an error event to `v1/sensors/{id}/event` with `type: "parse_error"`.
+- Producers may optionally publish an error event to `v1/sensors/{id}/{channel_id}/event` with `type: "parse_error"`.
 
 ## Security (recommended)
 
