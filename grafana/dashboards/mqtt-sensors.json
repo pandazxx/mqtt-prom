@@ -51,8 +51,8 @@
       },
       "targets": [
         {
-          "expr": "sensor_temperature_c",
-          "legendFormat": "{{sensor}}",
+          "expr": "sensor_temperature_c{sensor=~\"$sensor\",channel=~\"$channel\",tag=~\"$tag\"}",
+          "legendFormat": "{{sensor}} / {{channel}} / {{tag}}",
           "refId": "A"
         }
       ],
@@ -91,8 +91,8 @@
       },
       "targets": [
         {
-          "expr": "sensor_humidity_pct",
-          "legendFormat": "{{sensor}}",
+          "expr": "sensor_humidity_pct{sensor=~\"$sensor\",channel=~\"$channel\",tag=~\"$tag\"}",
+          "legendFormat": "{{sensor}} / {{channel}} / {{tag}}",
           "refId": "A"
         }
       ],
@@ -145,7 +145,74 @@
   "style": "dark",
   "tags": ["mqtt", "prometheus"],
   "templating": {
-    "list": []
+    "list": [
+      {
+        "current": {
+          "text": "All",
+          "value": ".*"
+        },
+        "datasource": "Prometheus",
+        "definition": "label_values(sensor_temperature_c, sensor)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Sensor",
+        "multi": true,
+        "name": "sensor",
+        "query": {
+          "query": "label_values(sensor_temperature_c, sensor)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "All",
+          "value": ".*"
+        },
+        "datasource": "Prometheus",
+        "definition": "label_values(sensor_temperature_c, channel)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Channel",
+        "multi": true,
+        "name": "channel",
+        "query": {
+          "query": "label_values(sensor_temperature_c, channel)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "All",
+          "value": ".*"
+        },
+        "datasource": "Prometheus",
+        "definition": "label_values(sensor_temperature_c, tag)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Tag",
+        "multi": true,
+        "name": "tag",
+        "query": {
+          "query": "label_values(sensor_temperature_c, tag)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      }
+    ]
   },
   "time": {
     "from": "now-15m",
