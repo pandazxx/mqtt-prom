@@ -15,30 +15,50 @@ Update sections as new metrics, labels, and panels are needed.
   - `channel`
   - `tag`
 
-## Panels
+## Dashboards
 
-### Overview
+### Demo dashboard
+#### Panels
+
+##### Overview
 
 - Total sensors (distinct `sensor` label count).
 - Total channels (distinct `sensor` + `channel` pairs).
 - Latest message count by topic (`mqtt_messages_total`).
 - Parse error count (`mqtt_parse_errors_total`).
 
-### Environmental
+##### Environmental
 
 - Temperature (C) time series by `sensor`, `channel`, `tag`.
 - Humidity (%) time series by `sensor`, `channel`, `tag`.
 
-### Power
+##### Power
 
 - Battery (%) time series by `sensor`, `channel`, `tag`.
 - Voltage (mV) time series by `sensor`, `channel`, `tag`.
 - Current (mA) time series by `sensor`, `channel`, `tag`.
 - Power (mW) time series by `sensor`, `channel`, `tag`.
 
-### Signal
+##### Signal
 
 - RSSI (dBm) time series by `sensor`, `channel`, `tag`.
+
+### ATX power supply dashboard
+
+#### datasource
+ - `Sensor`: `atx_psu`
+
+#### Realtime monitor
+ - Current instant value (A) with label on the left by `channel`
+ - Voltage instant value (V) with label on the left by `channel`
+ - Power instant value (W) with label on the left by `channel`
+
+#### Current panel
+ - Current (A) time series by `channel`
+
+#### Power panel
+ - Power (W) time series by `channel`
+
 
 ## Variables
 
